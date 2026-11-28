@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>किसान और व्यापार - Voice-First AI</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body { margin: 0; background: #eef3ef; color: #222; padding-bottom: 40px; }
+  header { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: white; padding: 18px 14px; text-align: center; border-radius: 0 0 18px 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
+  .box { max-width: 500px; margin: 14px auto; padding: 0 12px; }
+  .card { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 12px; text-align: center; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab { flex: 1; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: bold; background: #d5dfd7; color: #333; cursor: pointer; }
+  .tab.active { background: #2e7d32; color: white; box-shadow: 0 3px 8px rgba(46,125,50,0.3); }
+  .mic { background: #d32f2f; color: white; border: none; padding: 16px; font-size: 17px; font-weight: bold; border-radius: 40px; width: 100%; margin: 8px 0; cursor: pointer; box-shadow: 0 4px 12px rgba(211,47,47,0.3); }
+  .mic.listening { background: #ef6c00; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+  .chip { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; padding: 6px 10px; border-radius: 15px; font-size: 12px; cursor: pointer; }
+  .msg { background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 10px; margin: 10px 0; text-align: left; font-size: 14px; display: none; line-height: 1.5; }
+  .reply { background: #fffde7; border: 1px solid #fbc02d; padding: 13px; border-radius: 12px; text-align: left; margin-top: 10px; font-size: 14px; line-height: 1.6; display: none; }
+  .stats { display: flex; gap: 6px; margin: 10px 0; }
+  .stat { flex: 1; background: #f8faf8; border: 1px solid #dfe6e0; padding: 8px 4px; border-radius: 10px; text-align: center; }
+  .stat small { font-size: 11px; color: #555; display: block; }
+  .stat strong { font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; text-align: left; }
+  th, td { padding: 8px 5px; border-bottom: 1px solid #eee; }
+  th { background: #f1f8e9; color: #1b5e20; }
+  .badge { padding: 3px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+  .b-udhaar { background: #ffebee; color: #c62828; }
+  .b-sale { background: #e8f5e9; color: #2e7d32; }
+  .b-stock { background: #e3f2fd; color: #1565c0; }
+  .hide { display: none; }
+  .spk { background: #1b5e20; color: white; border: none; padding: 10px 14px; border-radius: 25px; font-size: 14px; font-weight: bold; margin-top: 8px; cursor: pointer; width: 100%; }
+  select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌾 किसान और व्यापार AI</h1>
+  <p>बोलकर हिसाब लिखें और बोलकर जवाब सुनें (Voice-First)</p>
+</header>
+
+<div class="box">
+  <div class="card" style="padding:12px;">
+    <select id="langSelect">
+      <option value="hi-IN">🗣️ भाषा: हिंदी / भोजपुरी</option>
+      <option value="bn-IN">🗣️ भाषा: बंगाली (Bengali)</option>
+      <option value="en-IN">🗣️ भाषा: हिंग्लिश / English</option>
+    </select>
+    <button class="spk" style="margin:0;" onclick="bolkarSunao('नमस्ते! किसान और व्यापार सहायक में आपका स्वागत है।')">🔊 यहाँ दबाकर आवाज़ टेस्ट करें</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="t1" onclick="showTab(1)">🏪 दुकानदार हिसाब</button>
+    <button class="tab" id="t2" onclick="showTab(2)">🚜 किसान सहायक</button>
+  </div>
+
+  <!-- दुकानदार भाग -->
+  <div id="sec1" class="card">
+    <h3 style="margin:0 0 6px;">बोलकर बिक्री, उधार और स्टॉक लिखें</h3>
+    <button class="mic" id="m1" onclick="sunnaShuru(1)">🎤 बोलकर हिसाब लिखें</button>
+    
+    <div class="chips">
+      <button class="chip" onclick="shopKaam('रमेश के नाम 500 रुपये खाद के उधार लिखो')">"रमेश 500 रु खाद उधार"</button>
+      <button class="chip" onclick="shopKaam('1200 रुपये बीज की नकद बिक्री हुई')">"1200 रु बीज बिक्री"</button>
+      <button class="chip" onclick="shopKaam('20 बोरी खाद नया स्टॉक आया')">"20 बोरी स्टॉक आया"</button>
+    </div>
+
+    <div id="msg1" class="msg"></div>
+
+    <div class="stats">
+      <div class="stat"><small>कुल उधार</small><strong id="uSum" style="color:#c62828;">₹500</strong></div>
+      <div class="stat"><small>कुल बिक्री</small><strong id="sSum" style="color:#2e7d32;">₹350</strong></div>
+      <div class="stat"><small>स्टॉक (बोरी)</small><strong id="stSum" style="color:#1565c0;">50 बोरी</strong></div>
+    </div>
+
+    <table>
+      <thead><tr><th>ग्राहक / सामान</th><th>प्रकार</th><th>मात्रा/रकम</th></tr></thead>
+      <tbody id="list">
+        <tr><td><b>रमेश कुमार</b><br><small>यूरिया खाद</small></td><td><span class="badge b-udhaar">उधार</span></td><td><b>₹500</b></td></tr>
+        <tr><td><b>नकद बिक्री</b><br><small>गेहूं बीज 5 किलो</small></td><td><span class="badge b-sale">बिक्री</span></td><td><b>₹350</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- किसान भाग -->
+  <div id="sec2" class="card hide">
+    <h3 style="margin:0 0 6px;">बोलकर मंडी भाव, मौसम व योजना जानें</h3>
+    <button class="mic" id="m2" onclick="sunnaShuru(2)">🎤 बोलकर सवाल पूछें</button>
+    
+    <div class="chips">
+      <button class="chip" onclick="kisanKaam('आज गेहूं और धान का मंडी भाव क्या है?')">"आज मंडी भाव क्या है?"</button>
+      <button class="chip" onclick="kisanKaam('खाद पर सरकारी सब्सिडी और लाभ बताओ')">"खाद सब्सिडी व लाभ"</button>
+      <button class="chip" onclick="kisanKaam('पीएम किसान और फसल बीमा योजना क्या है?')">"सरकारी योजनाएं व लाभ"</button>
+      <button class="chip" onclick="kisanKaam('अगले दो दिन मौसम कैसा रहेगा?')">"मौसम की जानकारी"</button>
+    </div>
+
+    <div id="msg2" class="msg"></div>
+    <div id="rep2" class="reply"></div>
+  </div>
+</div>
+
+<script>
+var udhaarTotal = 500;
+var saleTotal = 350;
+var stockTotal = 50;
+var aakhiriJawab = "";
+
+function showTab(n) {
+  document.getElementById('t1').className = n === 1 ? 'tab active' : 'tab';
+  document.getElementById('t2').className = n === 2 ? 'tab active' : 'tab';
+  document.getElementById('sec1').className = n === 1 ? 'card' : 'card hide';
+  document.getElementById('sec2').className = n === 2 ? 'card' : 'card hide';
+}
+
+// Guaranteed Voice Output Function
+function bolkarSunao(text) {
+  aakhiriJawab = text;
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      var msg = new SpeechSynthesisUtterance(text);
+      msg.lang = 'hi-IN';
+      msg.rate = 0.95;
+      msg.onerror = function() { onlineAudioPlay(text); };
+      window.speechSynthesis.speak(msg);
+    } else {
+      onlineAudioPlay(text);
+    }
+  } catch (err) {
+    onlineAudioPlay(text);
+  }
+}
+
+function onlineAudioPlay(text) {
+  try {
+    var shortTxt = encodeURIComponent(text.substring(0, 180));
+    var audio = new Audio('https://google.com' + shortTxt);
+    audio.play();
+  } catch (e) {}
+}
+
+function sunnaShuru(mode) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    alert("माइक के लिए Google Chrome इस्तेमाल करें या नीचे के उदाहरण बटन दबाएं।");
+    return;
+  }
+  var rec = new SR();
+  rec.lang = document.getElementById('langSelect').value;
+  var btn = document.getElementById(mode === 1 ? 'm1' : 'm2');
+  btn.classList.add('listening');
+  btn.innerText = "🎙️ सुन रहा हूँ... बोलिए";
+  rec.start();
+
+  rec.onresult = function(e) {
+    var txt = e.results.transcript;
+    if (mode === 1) shopKaam(txt);
+    else kisanKaam(txt);
+  };
+  rec.onend = function() {
+    btn.classList.remove('listening');
+    btn.innerText = mode === 1 ? "🎤 बोलकर हिसाब लिखें" : "🎤 बोलकर सवाल पूछें";
+  };
+}
+
+function shopKaam(txt) {
+  var box = document.getElementById('msg1');
+  box.style.display = 'block';
+  var prakar = 'उधार';
+  var badgeCls = 'b-udhaar';
+  var numMatch = txt.match(/\d+/);
+  var num = numMatch ? parseInt(numMatch) : 500;
+  var rakam = '₹' + num;
+  var naam = txt.split(' ');
+  var jawab = "";
+
+  if (txt.indexOf('स्टॉक') !== -1 || txt.indexOf('आया') !== -1 || txt.indexOf('खरीदा') !== -1) {
+    prakar = 'स्टॉक आया';
+    badgeCls = 'b-stock';
+    stockTotal += num;
+    rakam = '+' + num + ' बोरी';
+    naam = 'नया स्टॉक';
+    jawab = num + ' बोरी नया स्टॉक जोड़ दिया गया है। अब कुल स्टॉक ' + stockTotal + ' बोरी हो गया है।';
+  } else if (txt.indexOf('बिक्री') !== -1 || txt.indexOf('बेचा') !== -1 || txt.indexOf('नकद') !== -1) {
+    prakar = 'बिक्री';
+    badgeCls = 'b-sale';
+    saleTotal += num;
+    stockTotal = Math.max(0, stockTotal - 1);
+    naam = 'नकद बिक्री';
+    jawab = num + ' रुपये की नकद बिक्री लिख ली गई है। अब कुल बिक्री ' + saleTotal + ' रुपये है।';
+  } else {
+    udhaarTotal += num;
+    jawab = naam + ' के नाम ' + num + ' रुपये उधार खाते में लिख दिया गया है। अब कुल उधार ' + udhaarTotal + ' रुपये है।';
+  }
+
+  document.getElementById('uSum').innerText = '₹' + udhaarTotal;
+  document.getElementById('sSum').innerText = '₹' + saleTotal;
+  document.getElementById('stSum').innerText = stockTotal + ' बोरी';
+
+  box.innerHTML = '<b>🗣️ आपने कहा:</b> ' + txt + '<br><b>🔊 सहायक जवाब:</b> ' + jawab;
+  var tr = '<tr><td><b>' + naam + '</b><br><small>' + txt + '</small></td><td><span class="badge ' + badgeCls + '">' + prakar + '</span></td><td><b>' + rakam + '</b></td></tr>';
+  document.getElementById('list').innerHTML = tr + document.getElementById('list').innerHTML;
+  
+  bolkarSunao(jawab);
+}
+
+function kisanKaam(txt) {
+  var box = document.getElementById('msg2');
+  var rep = document.getElementById('rep2');
+  box.style.display = 'block';
+  box.innerHTML = '<b>🗣️ आपका सवाल:</b> ' + txt;
